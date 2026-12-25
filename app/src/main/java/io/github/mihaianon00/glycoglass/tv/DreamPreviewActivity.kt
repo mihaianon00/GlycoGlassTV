@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package io.github.mihaianon00.glycoglass.tv
+
+import android.app.Activity
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.KeyEvent
+
+/** „Vezi screensaverul”: același desen ca screensaverul, pe tot ecranul; orice buton îl închide. */
+class DreamPreviewActivity : Activity() {
+  private val main = Handler(Looper.getMainLooper())
+  private lateinit var view: DreamView
+  private var unlisten: (() -> Unit)? = null
+  private val tick = object : Runnable { override fun run() { view.refresh(); main.postDelayed(this, 60_000) } }
+
+  override fun onCreate(saved: Bundle?) {
+    super.onCreate(saved)
+    view = DreamView(this).also { if (intent.getBooleanExtra("night", false)) it.forceNight = true }
+    setContentView(view)
+    PillService.start(this)
+  }
+
+  override fun onResume() { super.onResume(); unlisten = Store.listen { view.refresh() }; main.post(tick) }
+  override fun onPause() { main.removeCallbacks(tick); unlisten?.invoke(); unlisten = null; super.onPause() }
+
+  override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean { finish(); return true }
+}

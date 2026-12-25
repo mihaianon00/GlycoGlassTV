@@ -1,0 +1,7 @@
+build/
+.gradle/
+local.properties
+*.apk
+.superpowers/
+.kotlin/
+unelte/screensaver-vechi.txt
