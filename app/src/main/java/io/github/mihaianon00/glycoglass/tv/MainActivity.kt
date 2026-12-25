@@ -73,7 +73,7 @@ class MainActivity : Activity() {
     unlisten = Store.listen { refreshTop() }
   }
 
-  override fun onResume() { super.onResume(); refreshTop(); refreshPerms(); main.post(tick) }
+  override fun onResume() { super.onResume(); refreshTop(); refreshPerms(); main.post(tick); Updater.check(this, false) { refreshRows() } }
   override fun onPause() { main.removeCallbacks(tick); super.onPause() }
   override fun onDestroy() { server?.stop(); unlisten?.invoke(); super.onDestroy() }
 
@@ -156,6 +156,10 @@ class MainActivity : Activity() {
     val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(8f), 0, dp(12f), dp(24f)) }
     fun add(v: View) { list.addView(v.also { gap(it) }) }
     fun setting(label: Int, current: () -> String, change: () -> Unit) = add(row(getString(label), current) { change(); save() })
+    add(row(getString(R.string.row_update), { updateText() }) {
+      if (Updater.state == Updater.State.Available || Updater.state == Updater.State.NeedPermission) Updater.install(this) { refreshRows() }
+      else Updater.check(this, true) { refreshRows() }
+    })
     list.addView(caption(getString(R.string.sec_bar)))
     setting(R.string.row_mode, { getString(when (s.look.mode) { PillMode.Always -> R.string.mode_always; PillMode.OutsideTarget -> R.string.mode_outside; PillMode.Hidden -> R.string.mode_hidden }) }) {
       s = s.copy(look = s.look.copy(mode = PillMode.entries[(s.look.mode.ordinal + 1) % PillMode.entries.size]))
@@ -210,6 +214,18 @@ class MainActivity : Activity() {
       addView(right, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1.25f))
     }
   }
+
+  private fun updateText(): String = when (Updater.state) {
+    Updater.State.Idle -> getString(R.string.upd_check)
+    Updater.State.Checking -> getString(R.string.upd_checking)
+    Updater.State.Latest -> getString(R.string.upd_latest, Updater.localVersion(this))
+    Updater.State.Available -> getString(R.string.upd_available, Updater.available?.version ?: "")
+    Updater.State.Downloading -> getString(R.string.upd_downloading)
+    Updater.State.NeedPermission -> getString(R.string.upd_allow)
+    Updater.State.Failed -> getString(R.string.upd_failed)
+  }
+
+  private fun refreshRows() { for ((v, t) in rows) v.text = "${t()}  ›" }
 
   private fun target(mg: Int) = if (s.look.mmol) formatValue(mg, true, Prefs.romanian()) else mg.toString()
 

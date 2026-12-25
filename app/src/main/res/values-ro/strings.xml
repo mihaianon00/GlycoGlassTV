@@ -81,4 +81,13 @@
     <string name="row_keep_on">Televizorul se stinge</string>
     <string name="keep_on_yes">doar din telecomandă</string>
     <string name="keep_on_no">singur, cum e setat</string>
+    <string name="row_update">Actualizări</string>
+    <string name="upd_check">caută acum</string>
+    <string name="upd_checking">caut…</string>
+    <string name="upd_latest">ai ultima versiune (%1$s)</string>
+    <string name="upd_available">%1$s e gata · instalează</string>
+    <string name="upd_downloading">se descarcă…</string>
+    <string name="upd_allow">permite instalarea, apoi apasă din nou</string>
+    <string name="upd_failed">n-am putut verifica · încearcă din nou</string>
+    <string name="upd_notify">Versiunea %1$s e gata. Deschide aplicația ca s-o instalezi.</string>
 </resources>

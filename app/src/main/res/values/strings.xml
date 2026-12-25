@@ -81,4 +81,13 @@
     <string name="row_keep_on">TV turns off</string>
     <string name="keep_on_yes">only with the remote</string>
     <string name="keep_on_no">by itself, as set on the TV</string>
+    <string name="row_update">Updates</string>
+    <string name="upd_check">check now</string>
+    <string name="upd_checking">checking…</string>
+    <string name="upd_latest">you have the latest (%1$s)</string>
+    <string name="upd_available">%1$s is ready · install</string>
+    <string name="upd_downloading">downloading…</string>
+    <string name="upd_allow">allow installing, then press again</string>
+    <string name="upd_failed">could not check · try again</string>
+    <string name="upd_notify">Version %1$s is ready. Open the app to install it.</string>
 </resources>

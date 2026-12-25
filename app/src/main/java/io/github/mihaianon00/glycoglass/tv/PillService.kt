@@ -59,6 +59,7 @@ class PillService : Service() {
   private var dreaming = false    // cât rulează screensaverul, bara stă ascunsă (noaptea nu luminează), afară de alarmă
   private var unlisten: (() -> Unit)? = null
   private val tick = object : Runnable { override fun run() { refresh(); main.postDelayed(this, 15_000) } }
+  private val updates = object : Runnable { override fun run() { Updater.checkInBackground(this@PillService); main.postDelayed(this, 24 * 3_600_000L) } }
 
   private val screen = object : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
@@ -82,6 +83,7 @@ class PillService : Service() {
     unlisten = Store.listen { refresh() }
     startPolling()
     main.post(tick)
+    main.postDelayed(updates, 60_000)
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -92,7 +94,7 @@ class PillService : Service() {
   }
 
   override fun onDestroy() {
-    main.removeCallbacks(tick)
+    main.removeCallbacks(tick); main.removeCallbacks(updates)
     unlisten?.invoke()
     try { unregisterReceiver(screen) } catch (_: Exception) { }
     stopPolling(); net.shutdownNow()
