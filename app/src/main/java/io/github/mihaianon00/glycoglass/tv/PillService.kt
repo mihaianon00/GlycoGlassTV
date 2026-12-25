@@ -27,6 +27,7 @@ import io.github.mihaianon00.glycoglass.tv.core.TvSettings
 import io.github.mihaianon00.glycoglass.tv.core.Zone
 import io.github.mihaianon00.glycoglass.tv.core.barShiftPx
 import io.github.mihaianon00.glycoglass.tv.core.barTopPx
+import io.github.mihaianon00.glycoglass.tv.core.demoReadings
 import io.github.mihaianon00.glycoglass.tv.core.formatValue
 import io.github.mihaianon00.glycoglass.tv.core.glance
 import java.util.concurrent.Executors
@@ -120,7 +121,8 @@ class PillService : Service() {
 
   private fun read() {
     val now = System.currentTimeMillis()
-    val (status, r) = try { Fetcher.fetch(settings, now) } catch (e: Exception) { FetchStatus.Bad to null }
+    val (status, r) = if (resources.getBoolean(R.bool.demo)) FetchStatus.Ok to demoReadings(now, Store.demoMg)
+      else try { Fetcher.fetch(settings, now) } catch (e: Exception) { FetchStatus.Bad to null }
     Store.update(status, r, now)
   }
 

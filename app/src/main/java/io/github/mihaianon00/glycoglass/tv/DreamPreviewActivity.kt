@@ -16,7 +16,11 @@ class DreamPreviewActivity : Activity() {
 
   override fun onCreate(saved: Bundle?) {
     super.onCreate(saved)
-    view = DreamView(this).also { if (intent.getBooleanExtra("night", false)) it.forceNight = true }
+    view = DreamView(this).also {
+      if (intent.getBooleanExtra("night", false)) it.forceNight = true
+      it.forceScene = io.github.mihaianon00.glycoglass.tv.core.scene.Scene.entries.firstOrNull { s -> s.name == intent.getStringExtra("scene") }
+    }
+    if (resources.getBoolean(R.bool.demo) && intent.hasExtra("mg")) { Store.demoMg = intent.getIntExtra("mg", 104); PillService.start(this) }
     setContentView(view)
     PillService.start(this)
     // pornit de om: televizorul rămâne în screensaver doar dacă așa a ales; altfel se stinge după timpul lui obișnuit

@@ -4,6 +4,21 @@ Glicemia ta din Nightscout, pe televizor. GlycoGlass TV e varianta pentru televi
 
 > Arată ce scrie în Nightscout. Nu dă doze, nu face recomandări de tratament și nu înlocuiește medicul sau aplicația senzorului. Alarmele telefonului rămân cele principale.
 
+## Cum arată
+
+Pozele sunt făcute pe un Chromecast cu Google TV, cu valori de probă (104 mg/dL).
+
+| | |
+|---|---|
+| ![Screensaverul de Crăciun](poze/screensaver-christmas.jpg) | ![Screensaverul la plajă](poze/screensaver-beach.jpg) |
+| **Screensaver de Crăciun**: discul HUD cu glicemia, graficul pe 3 ore și ora | **Plajă**: fundalurile se mișcă lin și se schimbă la 5 minute |
+| ![Screensaverul în deșert](poze/screensaver-desert.jpg) | ![Screensaverul la munte](poze/screensaver-mountain.jpg) |
+| **Deșert**, cu caravana la apus | **Munte**, cu lacul care sclipește |
+| ![Screensaverul în junglă](poze/screensaver-jungle.jpg) | ![Meniul aplicației](poze/meniu.jpg) |
+| **Junglă**, cu cascada și licuricii | **Meniul**, în stilul Apple TV, cu bara de sus |
+| ![Screensaverul de noapte](poze/noapte.jpg) | ![Screensaverul de noapte la hipo](poze/noapte-hipo.jpg) |
+| **Noaptea**: cifre mari, culori după glicemie | **La hipo**: roșu, iar bara de sus sună |
+
 ## Ce face
 
 - **Bara de sus**: o bară subțire, lipită de marginea de sus, peste orice program (YouTube, filme, canale TV).

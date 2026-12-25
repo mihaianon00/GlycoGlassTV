@@ -21,6 +21,8 @@ android {
         targetSdk = 36
         versionCode = 4
         versionName = "0.2.1"
+        // -Pdemo: varianta pentru pozele de prezentare, cu valori inventate; cea publicată se compilează fără
+        resValue("bool", "demo", if (project.hasProperty("demo")) "true" else "false")
     }
 
     signingConfigs {
@@ -38,6 +40,8 @@ android {
             signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }
+
+    buildFeatures { resValues = true }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

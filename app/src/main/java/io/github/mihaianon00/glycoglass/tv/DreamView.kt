@@ -42,6 +42,8 @@ import java.util.Locale
 class DreamView(c: Context) : View(c) {
   /** Pentru „Vezi screensaverul de noapte”: true = noapte acum, null = după oră. */
   var forceNight: Boolean? = null
+  /** Pentru poze și probe: un anume fundal, fără schimbare. */
+  var forceScene: io.github.mihaianon00.glycoglass.tv.core.scene.Scene? = null
   private var s = TvSettings()
   private var readings: List<Reading> = emptyList()
   private val p = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -73,11 +75,12 @@ class DreamView(c: Context) : View(c) {
     val w = width.toFloat(); val h = height.toFloat()
     val t = ((now / 1000.0) % 86_400.0).toFloat()
     val d = CanvasDraw(c, w, h)
-    val prev = previousScene(now, s.scene)
+    val only = forceScene ?: s.scene
+    val prev = previousScene(now, only)
     if (prev != null) drawScene(prev, d, t)
     val a = if (prev != null) (fadeIn(now) * 255).toInt() else 255
     if (a < 255) c.saveLayerAlpha(0f, 0f, w, h, a)
-    drawScene(sceneAt(now, s.scene), d, t)
+    drawScene(sceneAt(now, only), d, t)
     if (a < 255) c.restore()
     hud(c, g, now, w, h)
     val ms = (System.nanoTime() - started) / 1_000_000; drawMs += ms; frames++

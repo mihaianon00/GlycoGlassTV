@@ -17,6 +17,9 @@ object Store {
     set(v) { field = v; changed() }
 
   /** Screensaverul pornit din meniu: bara de sus se ascunde, ca în screensaverul adevărat. */
+  /** Numai în varianta de prezentare: valoarea inventată de la final. */
+  @Volatile var demoMg: Int = 104
+
   @Volatile var screensaverShown: Boolean = false
     set(v) { field = v; changed() }
 
