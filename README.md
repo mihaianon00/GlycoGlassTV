@@ -29,7 +29,8 @@ Merge pe Chromecast cu Google TV, Google TV Streamer și televizoarele cu Androi
 
 1. Pe televizor, din magazinul Google Play, instalează aplicația **Downloader** (de la AFTVnews).
 2. Activează instalarea din surse necunoscute pentru Downloader: **Setări → Sistem → Despre**, apasă de 7 ori pe **Versiunea sistemului de operare Android TV**, apoi **Setări → Aplicații → Securitate și restricții → Surse necunoscute → Downloader**.
-3. În Downloader scrie adresa fișierului de la [ultima versiune](https://github.com/mihaianon00/GlycoGlassTV/releases/latest) (`GlycoGlass-TV.apk`) și instalează.
+3. În Downloader scrie codul **2553408** și apasă **Go**. Se descarcă singur ultima versiune, iar tu apeși **Instalează**.
+   (Codul duce la `https://github.com/mihaianon00/GlycoGlassTV/releases/latest/download/GlycoGlass-TV.apk`.)
 4. Deschide **GlycoGlass TV**, apasă **Configurare**, scanează codul cu telefonul și scrie adresa Nightscout.
 
 Google poate arăta la instalare un avertisment pentru aplicațiile din afara magazinului.
@@ -82,4 +83,4 @@ Your Nightscout glucose on the TV:
 
 The API key and token are stored encrypted with Android Keystore. It gives no doses or treatment advice and does not replace your doctor or your sensor app.
 
-Install the APK on the TV with the Downloader app. Then, once, from a Windows PC with Google's platform-tools, run `.\permisiuni.ps1 -Tv <TV address>`. This allows the overlay bar and the screensaver, which Google TV hides from its menus. Licence: GPL-3.0-only.
+Install the APK on the TV with the Downloader app: enter the code **2553408**. Then, once, from a Windows PC with Google's platform-tools, run `.\permisiuni.ps1 -Tv <TV address>`. This allows the overlay bar and the screensaver, which Google TV hides from its menus. Licence: GPL-3.0-only.
