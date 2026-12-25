@@ -19,10 +19,12 @@ class DreamPreviewActivity : Activity() {
     view = DreamView(this).also { if (intent.getBooleanExtra("night", false)) it.forceNight = true }
     setContentView(view)
     PillService.start(this)
+    // pornit de om: televizorul rămâne în screensaver doar dacă așa a ales; altfel se stinge după timpul lui obișnuit
+    if (Prefs.load(this).keepOn) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
   }
 
-  override fun onResume() { super.onResume(); unlisten = Store.listen { view.refresh() }; main.post(tick) }
-  override fun onPause() { main.removeCallbacks(tick); unlisten?.invoke(); unlisten = null; super.onPause() }
+  override fun onResume() { super.onResume(); Store.screensaverShown = true; unlisten = Store.listen { view.refresh() }; main.post(tick) }
+  override fun onPause() { Store.screensaverShown = false; main.removeCallbacks(tick); unlisten?.invoke(); unlisten = null; super.onPause() }
 
   override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean { finish(); return true }
 }

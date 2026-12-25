@@ -90,4 +90,7 @@
     <string name="upd_allow">permite instalarea, apoi apasă din nou</string>
     <string name="upd_failed">n-am putut verifica · încearcă din nou</string>
     <string name="upd_notify">Versiunea %1$s e gata. Deschide aplicația ca s-o instalezi.</string>
+    <string name="target_very_high">Foarte mare de la</string>
+    <string name="err_very_high">„Foarte mare” trebuie să fie peste ținta de sus.</string>
+    <string name="start_dream">Pornește screensaverul acum</string>
 </resources>

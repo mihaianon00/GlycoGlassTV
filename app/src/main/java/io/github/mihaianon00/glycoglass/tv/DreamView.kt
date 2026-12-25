@@ -22,6 +22,7 @@ import io.github.mihaianon00.glycoglass.tv.core.colorOf
 import io.github.mihaianon00.glycoglass.tv.core.dreamOffset
 import io.github.mihaianon00.glycoglass.tv.core.fadeIn
 import io.github.mihaianon00.glycoglass.tv.core.glance
+import io.github.mihaianon00.glycoglass.tv.core.nightColor
 import io.github.mihaianon00.glycoglass.tv.core.nightNow
 import io.github.mihaianon00.glycoglass.tv.core.previousScene
 import io.github.mihaianon00.glycoglass.tv.core.scene.drawScene
@@ -159,21 +160,43 @@ class DreamView(c: Context) : View(c) {
     text(c, clock, cr.centerX(), cr.bottom - h * 0.035f, h * 0.075f, Palette.ink, light)
   }
 
-  /** Noaptea: negru, linii subțiri și slabe; blocul se plimbă încet pe tot ecranul, ca să nu lase urme. */
+  /**
+   * Noaptea: fond negru și două casete cu margini gri închis, cu cifre mari și groase care se citesc din pat.
+   * Stânga: glicemia, săgeata și schimbarea, colorate după zonă. Dreapta: ora mare și de când e valoarea,
+   * roșu când datele sunt vechi. Culorile sunt puțin stinse, ca să nu lumineze camera; la hipo, roșu aprins.
+   */
   private fun night(c: Canvas, g: Glance, now: Long) {
     val w = width.toFloat(); val h = height.toFloat()
     c.drawColor(0xFF000000.toInt())
-    val r = h * 0.15f
-    val (ox, oy) = dreamOffset(now, (w - 2.6f * r).toInt(), (h - 2.8f * r).toInt())
-    val cx = ox + 1.3f * r; val cy = oy + 1.3f * r
+    val (ox, oy) = dreamOffset(now, (w * 0.04f).toInt(), (h * 0.05f).toInt())   // se mișcă puțin, ca să nu lase urme
+    val dx = ox - w * 0.02f; val dy = oy - h * 0.025f
     val stale = g.freshness == null || g.freshness == Freshness.Stale
-    val low = !stale && g.zone == Zone.Low
-    val col = when { stale -> 0xFF2A323A.toInt(); low -> 0xE6FF6B78.toInt(); else -> (colorOf(g) and 0x00FFFFFF) or 0x5C000000 }
-    p.shader = null; p.style = Paint.Style.STROKE; p.strokeWidth = 1.5f; p.color = if (low) 0x80FF6B78.toInt() else 0xFF161E26.toInt()
-    c.drawCircle(cx, cy, r, p)
-    text(c, if (stale) "—" else g.value, cx, cy + r * 0.2f, r * 0.62f, col, light)
-    val sub = if (stale) (if (g.freshness == null) "" else resources.getString(R.string.bar_stale, g.ageMin)) else listOf(g.arrow, g.delta).filter { it.isNotEmpty() }.joinToString("  ")
-    text(c, sub, cx, cy + r * 0.55f, r * 0.15f, if (low) col else 0xFF34404C.toInt(), regular)
-    text(c, SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(now)), cx, cy + r * 1.45f, r * 0.17f, 0xFF262E36.toInt(), light)
+    val zone = if (stale) null else g.zone
+    val col = nightColor(if (stale) null else readings.lastOrNull()?.mgdl, s.look.lo, s.look.hi, s.look.veryHigh)   // culori vii: roșu, verde, galben, portocaliu închis
+    val grey = 0xFF8A9099.toInt(); val dimGrey = 0xFF5E646C.toInt()
+    val bold = Typeface.create("sans-serif", Typeface.BOLD)
+    val top = h * 0.2f + dy; val bot = h * 0.8f + dy; val r = h * 0.035f
+    val a = RectF(w * 0.06f + dx, top, w * 0.6f + dx, bot)
+    val b = RectF(w * 0.63f + dx, top, w * 0.94f + dx, bot)
+    for ((box, alarm) in listOf(a to (zone == Zone.Low), b to false)) {
+      p.shader = null; p.style = Paint.Style.FILL; p.color = 0xFF07090C.toInt(); c.drawRoundRect(box, r, r, p)
+      p.style = Paint.Style.STROKE; p.strokeWidth = h * 0.005f
+      p.color = if (box === a && !stale) (col and 0x00FFFFFF) or (if (alarm) 0xE6000000.toInt() else 0x59000000) else 0xFF262B32.toInt()   // marginea casetei în culoarea glicemiei
+      c.drawRoundRect(box, r, r, p)
+    }
+    // glicemia, mare, cu săgeata alături
+    val value = if (stale) "—" else g.value
+    p.typeface = bold; p.textSize = h * 0.3f; val vw = p.measureText(value)
+    p.textSize = h * 0.17f; val aw = if (stale || g.arrow.isEmpty()) 0f else p.measureText("  " + g.arrow)
+    val left = a.centerX() - (vw + aw) / 2
+    text(c, value, left, a.top + a.height() * 0.58f, h * 0.3f, col, bold, Paint.Align.LEFT)
+    if (aw > 0) text(c, "  " + g.arrow, left + vw, a.top + a.height() * 0.53f, h * 0.17f, col, bold, Paint.Align.LEFT)
+    val sub = if (stale) (if (g.freshness == null) resources.getString(R.string.bar_none) else resources.getString(R.string.bar_stale, g.ageMin))
+              else listOf(g.delta, g.unit).filter { it.isNotEmpty() }.joinToString(" ")
+    text(c, sub, a.centerX(), a.top + a.height() * 0.84f, h * 0.065f, if (stale) 0xFFB8323E.toInt() else grey, bold)
+    // ora și vechimea
+    text(c, SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(now)), b.centerX(), b.top + b.height() * 0.5f, h * 0.15f, grey, bold)
+    val age = if (g.freshness == null) "" else resources.getString(if (stale) R.string.bar_stale_soft else R.string.bar_age, g.ageMin)
+    text(c, age, b.centerX(), b.top + b.height() * 0.78f, h * 0.06f, if (stale || g.freshness == Freshness.Aging) 0xFFB8323E.toInt() else dimGrey, bold)
   }
 }

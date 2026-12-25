@@ -87,31 +87,36 @@ class MainActivity : Activity() {
     cornerRadius = dp(14f).toFloat(); setColor(color); if (stroke > 0) setStroke(stroke, strokeColor)
   }
 
-  /** Un rând: eticheta în stânga, valoarea în dreapta; alb când stai pe el. */
-  private fun row(label: String, current: (() -> String)?, onClick: () -> Unit): View {
-    val l = text(17f, bold = true).apply { this.text = label }
-    val v = text(17f, dim).apply { gravity = Gravity.END }
+  /** Un rând în stilul Apple TV: iconița colorată, eticheta, valoarea și „›”; când stai pe el iese în față, alb, cu umbră. */
+  private fun row(label: String, current: (() -> String)?, icon: String = "", iconColor: Int = 0xFF5E5CE6.toInt(), onClick: () -> Unit): View {
+    val ic = TextView(this).apply {
+      text = icon; gravity = Gravity.CENTER; setTextColor(0xFFFFFFFF.toInt()); setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f); typeface = medium
+      background = GradientDrawable().apply { cornerRadius = dp(8f).toFloat(); setColor(iconColor) }
+    }
+    val l = text(17f).apply { this.text = label }
+    val v = text(16f, 0xFF8E939C.toInt()).apply { gravity = Gravity.END }
     val r = LinearLayout(this).apply {
       orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-      setPadding(dp(18f), dp(12f), dp(18f), dp(12f)); minimumHeight = dp(52f)
+      setPadding(dp(14f), dp(10f), dp(18f), dp(10f)); minimumHeight = dp(50f)
       isFocusable = true; isClickable = true
       background = StateListDrawable().apply {
-        addState(intArrayOf(android.R.attr.state_focused), rounded(Palette.ink))
-        addState(intArrayOf(), rounded(0xFF17263A.toInt()))
+        addState(intArrayOf(android.R.attr.state_focused), rounded(0xFFF2F4F7.toInt()))
+        addState(intArrayOf(), rounded(0xFF1C1F26.toInt()))
       }
+      if (icon.isNotEmpty()) addView(ic, LinearLayout.LayoutParams(dp(30f), dp(30f)).apply { rightMargin = dp(14f) })
       addView(l, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
       addView(v, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
       setOnClickListener { onClick() }
       setOnFocusChangeListener { view, on ->
-        l.setTextColor(if (on) Palette.panel else Palette.ink); v.setTextColor(if (on) 0xFF3A4A5E.toInt() else dim)
-        view.animate().scaleX(if (on) 1.02f else 1f).scaleY(if (on) 1.02f else 1f).setDuration(120).start()
+        l.setTextColor(if (on) 0xFF0F1218.toInt() else Palette.ink); v.setTextColor(if (on) 0xFF4A4F58.toInt() else 0xFF8E939C.toInt())
+        view.animate().scaleX(if (on) 1.035f else 1f).scaleY(if (on) 1.035f else 1f).translationZ(if (on) dp(12f).toFloat() else 0f).setDuration(140).start()
       }
     }
     if (current != null) { v.text = "${current()}  ›"; rows += v to current }
     return r
   }
 
-  private fun caption(t: String) = text(14f, dim).apply { text = t; setPadding(dp(6f), dp(18f), 0, dp(6f)) }
+  private fun caption(t: String) = text(13f, 0xFF8E939C.toInt()).apply { text = t.uppercase(); letterSpacing = 0.08f; setPadding(dp(14f), dp(20f), 0, dp(2f)) }
 
   private fun field(hint: String, password: Boolean) = EditText(this).apply {
     this.hint = hint; setSingleLine(); setTextColor(Palette.ink); setHintTextColor(0xFF6F7C8A.toInt()); setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
@@ -128,13 +133,17 @@ class MainActivity : Activity() {
   private fun build(): View {
     // stânga: glicemia de acum și Nightscout
     val left = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12f), 0, dp(12f), dp(24f)) }  // loc pentru rândul mărit când stai pe el
-    left.addView(text(20f, dim, true).apply { text = getString(R.string.title) })
-    value = text(84f, Palette.ink, true).apply { includeFontPadding = false; setPadding(0, dp(18f), 0, 0) }
+    left.addView(LinearLayout(this).apply {
+      orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+      addView(android.widget.ImageView(this@MainActivity).apply { setImageResource(R.drawable.icon) }, LinearLayout.LayoutParams(dp(56f), dp(56f)).apply { rightMargin = dp(14f) })
+      addView(text(24f, Palette.ink, true).apply { text = getString(R.string.title) })
+    })
+    value = text(96f, Palette.ink, true).apply { includeFontPadding = false; setPadding(0, dp(28f), 0, 0) }
     left.addView(value)
     valueSub = text(22f, dim); left.addView(valueSub)
     status = text(17f, dim).apply { setPadding(0, dp(10f), 0, 0) }; left.addView(status)
     left.addView(caption(getString(R.string.sec_nightscout)))
-    first = row(getString(R.string.setup), null) { toggleSetup() }
+    first = row(getString(R.string.setup), null, "▦", 0xFF30B0C7.toInt()) { toggleSetup() }
     left.addView(first)
     note = text(16f, Palette.ok).apply { setPadding(dp(6f), dp(8f), 0, 0) }; left.addView(note)
     setupBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
@@ -148,66 +157,71 @@ class MainActivity : Activity() {
     }
     secret = field(getString(R.string.secret_hint), true)
     setupBox.addView(site.also { gap(it) }); setupBox.addView(secret.also { gap(it) })
-    setupBox.addView(row(getString(R.string.save), null) { saveTyped() }.also { gap(it, 10f) })
+    setupBox.addView(row(getString(R.string.save), null, "✓", 0xFF34C759.toInt()) { saveTyped() }.also { gap(it, 10f) })
     left.addView(setupBox)
     left.addView(text(13f, 0xFF7F8B98.toInt()).apply { text = getString(R.string.warn); setPadding(0, dp(24f), 0, 0) })
 
     // dreapta: setările
-    val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(8f), 0, dp(12f), dp(24f)) }
+    val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(24f), dp(8f), dp(30f), dp(32f)); clipChildren = false; clipToPadding = false }  // loc pentru rândul care iese în față
     fun add(v: View) { list.addView(v.also { gap(it) }) }
-    fun setting(label: Int, current: () -> String, change: () -> Unit) = add(row(getString(label), current) { change(); save() })
-    add(row(getString(R.string.row_update), { updateText() }) {
+    fun setting(label: Int, icon: String, color: Long, current: () -> String, change: () -> Unit) = add(row(getString(label), current, icon, color.toInt()) { change(); save() })
+    list.addView(caption(getString(R.string.row_update)))
+    add(row(getString(R.string.row_update), { updateText() }, "↻", 0xFF34C759.toInt()) {
       if (Updater.state == Updater.State.Available || Updater.state == Updater.State.NeedPermission) Updater.install(this) { refreshRows() }
       else Updater.check(this, true) { refreshRows() }
     })
     list.addView(caption(getString(R.string.sec_bar)))
-    setting(R.string.row_mode, { getString(when (s.look.mode) { PillMode.Always -> R.string.mode_always; PillMode.OutsideTarget -> R.string.mode_outside; PillMode.Hidden -> R.string.mode_hidden }) }) {
+    setting(R.string.row_mode, "▭", 0xFF0A84FF, { getString(when (s.look.mode) { PillMode.Always -> R.string.mode_always; PillMode.OutsideTarget -> R.string.mode_outside; PillMode.Hidden -> R.string.mode_hidden }) }) {
       s = s.copy(look = s.look.copy(mode = PillMode.entries[(s.look.mode.ordinal + 1) % PillMode.entries.size]))
     }
-    setting(R.string.row_style, { getString(if (s.look.style == BarStyle.Island) R.string.style_island else R.string.style_glass) }) {
+    setting(R.string.row_style, "◐", 0xFF5E5CE6, { getString(if (s.look.style == BarStyle.Island) R.string.style_island else R.string.style_glass) }) {
       s = s.copy(look = s.look.copy(style = if (s.look.style == BarStyle.Island) BarStyle.Glass else BarStyle.Island))
     }
-    setting(R.string.row_size, { getString(when (s.look.size) { BarSize.Small -> R.string.size_s; BarSize.Medium -> R.string.size_m; BarSize.Large -> R.string.size_l }) }) {
+    setting(R.string.row_size, "⤢", 0xFFFF9F0A, { getString(when (s.look.size) { BarSize.Small -> R.string.size_s; BarSize.Medium -> R.string.size_m; BarSize.Large -> R.string.size_l }) }) {
       s = s.copy(look = s.look.copy(size = BarSize.entries[(s.look.size.ordinal + 1) % BarSize.entries.size]))
     }
-    setting(R.string.row_length, { getString(if (s.look.long) R.string.length_long else R.string.length_short) }) { s = s.copy(look = s.look.copy(long = !s.look.long)) }
-    setting(R.string.row_drop, { "${s.look.dropPct}%" }) { s = s.copy(look = s.look.copy(dropPct = (s.look.dropPct + 1) % 6)) }
+    setting(R.string.row_length, "↔", 0xFF64D2FF, { getString(if (s.look.long) R.string.length_long else R.string.length_short) }) { s = s.copy(look = s.look.copy(long = !s.look.long)) }
+    setting(R.string.row_drop, "↓", 0xFF8E8E93, { "${s.look.dropPct}%" }) { s = s.copy(look = s.look.copy(dropPct = (s.look.dropPct + 1) % 6)) }
     list.addView(caption(getString(R.string.sec_glucose)))
-    setting(R.string.row_unit, { if (s.look.mmol) "mmol/L" else "mg/dL" }) { s = s.copy(look = s.look.copy(mmol = !s.look.mmol)) }
-    setting(R.string.target_lo, { target(s.look.lo) }) {
-      val v = listOf(60, 65, 70, 75, 80, 90).let { l -> l[(l.indexOf(s.look.lo) + 1).mod(l.size)] }
+    setting(R.string.row_unit, "μ", 0xFF30B0C7, { if (s.look.mmol) "mmol/L" else "mg/dL" }) { s = s.copy(look = s.look.copy(mmol = !s.look.mmol)) }
+    setting(R.string.target_lo, "▼", 0xFFFF453A, { target(s.look.lo) }) {
+      val v = (55..110 step 5).toList().let { l -> l[(l.indexOf(s.look.lo) + 1).mod(l.size)] }
       if (v < s.look.hi) s = s.copy(look = s.look.copy(lo = v))
     }
-    setting(R.string.target_hi, { target(s.look.hi) }) {
-      val v = listOf(140, 160, 180, 200, 220, 250).let { l -> l[(l.indexOf(s.look.hi) + 1).mod(l.size)] }
-      if (v > s.look.lo) s = s.copy(look = s.look.copy(hi = v))
+    setting(R.string.target_hi, "▲", 0xFFFFD60A, { target(s.look.hi) }) {
+      val v = (130..260 step 10).toList().let { l -> l[(l.indexOf(s.look.hi) + 1).mod(l.size)] }
+      if (v > s.look.lo && v < s.look.veryHigh) s = s.copy(look = s.look.copy(hi = v))
+    }
+    setting(R.string.target_very_high, "▲", 0xFFFF6A00, { target(s.look.veryHigh) }) {
+      val v = (200..400 step 25).toList().let { l -> l[(l.indexOf(s.look.veryHigh) + 1).mod(l.size)] }
+      s = s.copy(look = s.look.copy(veryHigh = if (v > s.look.hi) v else (s.look.hi + 25).coerceAtMost(400)))
     }
     list.addView(caption(getString(R.string.sec_alarm)))
-    setting(R.string.row_sound, { getString(if (s.sound) R.string.on else R.string.off) }) { s = s.copy(sound = !s.sound) }
-    add(row(getString(R.string.trial), null) { Store.trialUntilMs = System.currentTimeMillis() + 60_000; PillService.start(this) })
+    setting(R.string.row_sound, "♪", 0xFFFF375F, { getString(if (s.sound) R.string.on else R.string.off) }) { s = s.copy(sound = !s.sound) }
+    add(row(getString(R.string.trial), null, "!", 0xFFFF453A.toInt()) { Store.trialUntilMs = System.currentTimeMillis() + 60_000; PillService.start(this) })
     list.addView(caption(getString(R.string.sec_dream)))
-    setting(R.string.row_scene, { getString(when (s.scene) { null -> R.string.scene_all; Scene.Christmas -> R.string.scene_christmas; Scene.Desert -> R.string.scene_desert; Scene.Jungle -> R.string.scene_jungle; Scene.Mountain -> R.string.scene_mountain; Scene.Beach -> R.string.scene_beach }) }) {
+    add(row(getString(R.string.start_dream), null, "▶", 0xFF0A84FF.toInt()) { startActivity(Intent(this, DreamPreviewActivity::class.java)) })
+    setting(R.string.row_scene, "▣", 0xFFBF5AF2, { getString(when (s.scene) { null -> R.string.scene_all; Scene.Christmas -> R.string.scene_christmas; Scene.Desert -> R.string.scene_desert; Scene.Jungle -> R.string.scene_jungle; Scene.Mountain -> R.string.scene_mountain; Scene.Beach -> R.string.scene_beach }) }) {
       val all = listOf<Scene?>(null) + Scene.entries
       s = s.copy(scene = all[(all.indexOf(s.scene) + 1) % all.size])
     }
-    setting(R.string.row_keep_on, { getString(if (s.keepOn) R.string.keep_on_yes else R.string.keep_on_no) }) { s = s.copy(keepOn = !s.keepOn) }
+    setting(R.string.row_keep_on, "◉", 0xFF34C759, { getString(if (s.keepOn) R.string.keep_on_yes else R.string.keep_on_no) }) { s = s.copy(keepOn = !s.keepOn) }
     val nights = listOf(22 * 60 to 7 * 60, 23 * 60 to 7 * 60, 21 * 60 to 6 * 60, 22 * 60 to 8 * 60, 0 to 0)
-    setting(R.string.row_night, { if (s.nightFrom == s.nightTo) getString(R.string.night_off) else "%02d:00 – %02d:00".format(s.nightFrom / 60, s.nightTo / 60) }) {
+    setting(R.string.row_night, "☾", 0xFF5E5CE6, { if (s.nightFrom == s.nightTo) getString(R.string.night_off) else "%02d:00 – %02d:00".format(s.nightFrom / 60, s.nightTo / 60) }) {
       val i = nights.indexOf(s.nightFrom to s.nightTo); val n = nights[(i + 1).mod(nights.size)]
       s = s.copy(nightFrom = n.first, nightTo = n.second)
     }
-    add(row(getString(R.string.see_dream), null) { startActivity(Intent(this, DreamPreviewActivity::class.java)) })
-    add(row(getString(R.string.see_night), null) { startActivity(Intent(this, DreamPreviewActivity::class.java).putExtra("night", true)) })
+    add(row(getString(R.string.see_night), null, "☾", 0xFF3A3A5C.toInt()) { startActivity(Intent(this, DreamPreviewActivity::class.java).putExtra("night", true)) })
     perms = text(15f, dim).apply { setPadding(dp(6f), dp(10f), 0, dp(4f)) }
     list.addView(perms)
-    add(row(getString(R.string.open_setting), null) {
+    add(row(getString(R.string.open_setting), null, "⚙", 0xFF8E8E93.toInt()) {
       try { startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))) } catch (_: Exception) { refreshPerms() }
     })
 
-    val right = ScrollView(this).apply { isVerticalScrollBarEnabled = false; clipChildren = false; addView(list) }
+    val right = ScrollView(this).apply { isVerticalScrollBarEnabled = false; clipChildren = false; clipToPadding = false; addView(list) }
     return LinearLayout(this).apply {
       orientation = LinearLayout.HORIZONTAL
-      setBackgroundColor(Palette.panel)
+      setBackgroundColor(0xFF0F1218.toInt())
       setPadding(dp(56f), dp(56f), dp(40f), 0)  // sus rămâne loc pentru bara adevărată
       addView(ScrollView(this@MainActivity).apply { isVerticalScrollBarEnabled = false; addView(left) },
         LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply { rightMargin = dp(40f) })

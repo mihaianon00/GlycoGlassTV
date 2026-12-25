@@ -51,6 +51,16 @@ class SetupTest {
     assertEquals(Site("https://alt.exemplu.ro", null), other.site)
   }
 
+    @Test fun own_very_high_threshold_from_the_phone() {
+    val s = (applyForm(TvSettings(), parseForm("site=ns.exemplu.ro&unit=mg&lo=80&hi=170&veryhigh=230&mode=always")) as SetupResult.Saved).s
+    assertEquals(80, s.look.lo); assertEquals(170, s.look.hi); assertEquals(230, s.look.veryHigh)
+    assertEquals(250, (applyForm(TvSettings(), parseForm("site=ns.exemplu.ro&unit=mg&lo=70&hi=180&mode=always")) as SetupResult.Saved).s.look.veryHigh)
+    assertEquals(SetupResult.Wrong("veryhigh"), applyForm(TvSettings(), parseForm("site=ns.exemplu.ro&unit=mg&lo=70&hi=180&veryhigh=150&mode=always")))
+    val m = (applyForm(TvSettings(), parseForm("site=ns.exemplu.ro&unit=mmol&lo=3%2C9&hi=10%2C0&veryhigh=13%2C9&mode=always")) as SetupResult.Saved).s
+    assertEquals(250, m.look.veryHigh)
+    assertTrue(setupPage(m, true, false).contains("value=\"13,9\""))
+  }
+
     @Test fun key_check() {
     assertTrue(keyMatches("abc", "abc")); assertFalse(keyMatches("abd", "abc")); assertFalse(keyMatches("", "abc"))
   }

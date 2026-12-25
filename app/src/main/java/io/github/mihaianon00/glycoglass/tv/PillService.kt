@@ -142,7 +142,7 @@ class PillService : Service() {
       out = alarm.tick(r.lastOrNull(), now, s.sound)
     }
     if (out.beep && (s.sound || trial)) beeper.play()
-    show(BarState(g, look, out.level, screenHeight(), r, now, trial), (g.visible && !dreaming) || out.level > 0, trial || (out.level > 0 && !alarm.snoozed(now)))  // după OK telecomanda rămâne la film
+    show(BarState(g, look, out.level, screenHeight(), r, now, trial), (g.visible && !dreaming && !Store.screensaverShown) || out.level > 0, trial || (out.level > 0 && !alarm.snoozed(now)))  // după OK telecomanda rămâne la film
   }
 
   private fun screenHeight(): Int = resources.displayMetrics.heightPixels.coerceAtLeast(480)

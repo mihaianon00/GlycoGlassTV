@@ -16,8 +16,9 @@ Glicemia ta din Nightscout, pe televizor. GlycoGlass TV e varianta pentru televi
 - **Screensaver** în stilul HUD de pe GlycoGlass pentru Windows:
   - discul cu glicemia, graficul pe 3 ore și ora;
   - peste cinci fundaluri desenate pentru televizor: Crăciun, deșert, junglă, munte și plajă, care se mișcă lin și se schimbă la 5 minute.
-- **Screensaver de noapte**, între 22:00 și 7:00: ecran negru, cu glicemia din linii subțiri și slabe, ca să nu lumineze camera. La hipo cifra se face roșie.
-- **Televizorul nu se stinge singur** cât rulează screensaverul, ci doar din telecomandă. Se poate schimba din setări.
+- **Screensaver de noapte**, între 22:00 și 7:00: fond negru și două casete cu cifre mari și groase, care se citesc din pat. Culorile sunt roșu sub țintă, verde în țintă, galben peste țintă și portocaliu închis la glicemie foarte mare. Pragurile le alegi tu.
+- **Screensaverul pornește când vrei tu**, din meniu, sau singur, după timpul obișnuit al televizorului. Alegi dacă televizorul rămâne în screensaver până îl stingi din telecomandă sau se stinge după timpul lui normal.
+- **Meniul** e în stilul Apple TV: setări grupate, iconițe colorate, rândul ales iese în față.
 - **Configurare de pe telefon**: scanezi codul QR de pe televizor și scrii adresa Nightscout pe telefon.
 - **Actualizări din aplicație**: își caută singură versiunile noi și le instalează după ce confirmi, cu setările păstrate.
 - **Cheia API și tokenul** stau pe televizor criptate (Android Keystore). Nu se arată pe ecran și pleacă doar spre Nightscout-ul tău.

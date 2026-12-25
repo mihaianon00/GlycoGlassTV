@@ -47,13 +47,15 @@ fun applyForm(old: TvSettings, f: Map<String, String>): SetupResult {
   val lo = mgOf(f["lo"], mmol) ?: return SetupResult.Wrong("lo")
   val hi = mgOf(f["hi"], mmol) ?: return SetupResult.Wrong("hi")
   if (lo >= hi) return SetupResult.Wrong("hi")
+  val veryHigh = if (f["veryhigh"].isNullOrBlank()) old.look.veryHigh else mgOf(f["veryhigh"], mmol) ?: return SetupResult.Wrong("veryhigh")
+  if (veryHigh <= hi) return SetupResult.Wrong("veryhigh")
   val drop = (f["drop"] ?: "0").trim().toIntOrNull()?.takeIf { it in 0..5 } ?: return SetupResult.Wrong("drop")
   val look = old.look.copy(
     mmol = mmol, lo = lo, hi = hi,
     mode = when (f["mode"]) { "outside" -> PillMode.OutsideTarget; "hidden" -> PillMode.Hidden; else -> PillMode.Always },
     style = if (f["style"] == "glass") BarStyle.Glass else BarStyle.Island,
     size = when (f["size"]) { "m" -> BarSize.Medium; "l" -> BarSize.Large; else -> BarSize.Small },
-    long = f["length"] == "long", dropPct = drop,
+    long = f["length"] == "long", dropPct = drop, veryHigh = veryHigh,
   )
   val secret = f["secret"]?.trim().orEmpty().ifEmpty { old.secret }
   return SetupResult.Saved(old.copy(site = site, secret = secret, look = look, sound = f["sound"] == "on"))
@@ -83,6 +85,7 @@ fun setupPage(s: TvSettings, ro: Boolean, saved: Boolean): String {
     append(select("unit", t("Unitatea", "Unit"), opt("unit", "mg", "mg/dL", !l.mmol), opt("unit", "mmol", "mmol/L", l.mmol)))
     append("<label>${t("Ținta de jos", "Target, low")}<input name=\"lo\" value=\"${esc(target(l.lo))}\" inputmode=\"decimal\"></label>")
     append("<label>${t("Ținta de sus", "Target, high")}<input name=\"hi\" value=\"${esc(target(l.hi))}\" inputmode=\"decimal\"></label>")
+    append("<label>${t("Foarte mare de la", "Very high from")}<input name=\"veryhigh\" value=\"${esc(target(l.veryHigh))}\" inputmode=\"decimal\"></label>")
     append(select("mode", t("Bara", "The bar"), opt("mode", "always", t("Mereu", "Always"), l.mode == PillMode.Always),
       opt("mode", "outside", t("Doar în afara țintei", "Only outside the target"), l.mode == PillMode.OutsideTarget),
       opt("mode", "hidden", t("Ascunsă", "Hidden"), l.mode == PillMode.Hidden)))

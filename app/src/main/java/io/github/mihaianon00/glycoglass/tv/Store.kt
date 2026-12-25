@@ -16,6 +16,10 @@ object Store {
   @Volatile var trialUntilMs: Long = 0
     set(v) { field = v; changed() }
 
+  /** Screensaverul pornit din meniu: bara de sus se ascunde, ca în screensaverul adevărat. */
+  @Volatile var screensaverShown: Boolean = false
+    set(v) { field = v; changed() }
+
   private val main = Handler(Looper.getMainLooper())
   private val listeners = LinkedHashSet<() -> Unit>()
 

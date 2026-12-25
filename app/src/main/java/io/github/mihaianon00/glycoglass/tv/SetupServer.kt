@@ -90,7 +90,7 @@ class SetupServer(private val ctx: Context, private val onSaved: (TvSettings) ->
             deadline = 0  // gata: pagina se închide
           }
           is SetupResult.Wrong -> {
-            val msg = ctx.getString(when (r.field) { "site" -> R.string.err_site; "drop" -> R.string.err_drop; else -> R.string.err_target })
+            val msg = ctx.getString(when (r.field) { "site" -> R.string.err_site; "drop" -> R.string.err_drop; "veryhigh" -> R.string.err_very_high; else -> R.string.err_target })
             val page = setupPage(Prefs.load(ctx), ro, false).replace("<form", "<p class=\"ok\" style=\"background:#5a1a22\">${msg.replace("<", "&lt;")}</p><form")
             send(c, 200, page, html = true)
           }

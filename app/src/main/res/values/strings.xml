@@ -90,4 +90,7 @@
     <string name="upd_allow">allow installing, then press again</string>
     <string name="upd_failed">could not check · try again</string>
     <string name="upd_notify">Version %1$s is ready. Open the app to install it.</string>
+    <string name="target_very_high">Very high from</string>
+    <string name="err_very_high">Very high must be above the high target.</string>
+    <string name="start_dream">Start the screensaver now</string>
 </resources>

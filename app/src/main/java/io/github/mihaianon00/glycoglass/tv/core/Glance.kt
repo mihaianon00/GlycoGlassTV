@@ -18,6 +18,7 @@ data class Look(
   val mmol: Boolean = false, val ro: Boolean = true, val lo: Int = 70, val hi: Int = 180,
   val mode: PillMode = PillMode.Always, val style: BarStyle = BarStyle.Island, val size: BarSize = BarSize.Small,
   val long: Boolean = false, val dropPct: Int = 0,
+  val veryHigh: Int = 250,   // de aici, noaptea, portocaliu închis; pragul îl alege omul
 )
 
 /** Ce scrie pe bară; freshness și zone sunt null când nu avem nicio valoare. */

@@ -19,8 +19,8 @@ android {
         applicationId = "io.github.mihaianon00.glycoglass.tv"
         minSdk = 28            // Android 9: și televizoarele mai vechi
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.2.0"
+        versionCode = 4
+        versionName = "0.2.1"
     }
 
     signingConfigs {

@@ -50,7 +50,7 @@ object Prefs {
       look = Look(
         mmol = p.getBoolean("mmol", false), ro = romanian(), lo = p.getInt("lo", d.lo), hi = p.getInt("hi", d.hi),
         mode = enumOr(p.getString("mode", null), PillMode.Always), style = enumOr(p.getString("style", null), BarStyle.Island),
-        size = enumOr(p.getString("size", null), BarSize.Small), long = p.getBoolean("long", false), dropPct = p.getInt("drop", 0).coerceIn(0, 5),
+        size = enumOr(p.getString("size", null), BarSize.Small), long = p.getBoolean("long", false), dropPct = p.getInt("drop", 0).coerceIn(0, 5), veryHigh = p.getInt("veryHigh", d.veryHigh),
       ),
       sound = p.getBoolean("sound", true),
       scene = io.github.mihaianon00.glycoglass.tv.core.scene.Scene.entries.firstOrNull { it.name == p.getString("scene", null) },
@@ -67,7 +67,7 @@ object Prefs {
       if (s.secret.isEmpty()) remove("secret") else putString("secret", box.seal(s.secret))
       putBoolean("mmol", s.look.mmol); putInt("lo", s.look.lo); putInt("hi", s.look.hi)
       putString("mode", s.look.mode.name); putString("style", s.look.style.name); putString("size", s.look.size.name)
-      putBoolean("long", s.look.long); putInt("drop", s.look.dropPct); putBoolean("sound", s.sound)
+      putBoolean("long", s.look.long); putInt("drop", s.look.dropPct); putInt("veryHigh", s.look.veryHigh); putBoolean("sound", s.sound)
       if (s.scene == null) remove("scene") else putString("scene", s.scene.name)
       putInt("nightFrom", s.nightFrom); putInt("nightTo", s.nightTo); putBoolean("keepOn", s.keepOn)
     }.apply()
